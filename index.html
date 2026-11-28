@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مواقيت الصلاة في مصر - التوقيت الرسمي والأذان</title>
+    <style>
+        :root {
+            --primary-color: #1b4332;
+            --secondary-color: #2d6a4f;
+            --accent-color: #d8f3dc;
+            --gold-color: #d4af37;
+            --bg-color: #f0f4f1;
+            --card-bg: #ffffff;
+            --text-dark: #1b4332;
+            --text-muted: #52796f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(27, 67, 50, 0.12);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.1rem;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .date-info {
+            font-size: 1.15rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        select {
+            padding: 12px 18px;
+            font-size: 1.05rem;
+            border-radius: 12px;
+            border: 2px solid var(--accent-color);
+            outline: none;
+            background-color: white;
+            color: var(--text-dark);
+            font-weight: 700;
+            cursor: pointer;
+            min-width: 220px;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            font-size: 1rem;
+            border-radius: 12px;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .gps-btn {
+            background-color: var(--gold-color);
+            color: #1b4332;
+        }
+
+        .gps-btn:hover {
+            background-color: #e5c158;
+            transform: translateY(-2px);
+        }
+
+        .adhan-btn {
+            background-color: #ffffff;
+            color: var(--primary-color);
+            border: 2px solid var(--gold-color);
+        }
+
+        .adhan-btn.active {
+            background-color: #2ecc71;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .adhan-btn.playing {
+            background-color: #e74c3c;
+            color: white;
+            border-color: #c0392b;
+            animation: pulse 1.2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .location-status {
+            margin-top: 12px;
+            font-size: 0.95rem;
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        .next-prayer-box {
+            background-color: var(--accent-color);
+            border-bottom: 2px solid #b7e4c7;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .next-prayer-box h2 {
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .countdown {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: 2px;
+            direction: ltr;
+        }
+
+        .prayers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+            gap: 15px;
+            padding: 30px 20px;
+        }
+
+        .prayer-card {
+            background: var(--bg-color);
+            border-radius: 16px;
+            padding: 22px 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .prayer-card.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-color: var(--gold-color);
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(27, 67, 50, 0.2);
+        }
+
+        .prayer-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .prayer-time {
+            font-size: 1.45rem;
+            font-weight: 800;
+        }
+
+        .loader {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: none;
+        }
+
+        footer {
+            margin-top: 25px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .prayers-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            header h1 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>مواقيت الصلاة في مصر</h1>
+            <div class="date-info" id="date-display">جاري تحميل التاريخ...</div>
+            
+            <div class="controls">
+                <select id="city" onchange="handleCityChange()">
+                    <option value="30.0444,31.2357">القاهرة (وسط البلد)</option>
+                    <option value="29.8490,31.3340">15 مايو / حلوان</option>
+                    <option value="30.0131,31.2089">الجيزة</option>
+                    <option value="30.0290,31.4913">القاهرة الجديدة / التجمع</option>
+                    <option value="29.9737,30.9510">مدينة 6 أكتوبر</option>
+                    <option value="31.2001,29.9187">الإسكندرية</option>
+                    <option value="31.0409,31.3785">المنصورة (الدقهلية)</option>
+                    <option value="30.5877,31.5020">الزقازيق (الشرقية)</option>
+                    <option value="30.7865,31.0004">طنطا (الغربية)</option>
+                    <option value="30.5503,31.0106">شبين الكوم (المنوفية)</option>
+                    <option value="30.4660,31.1848">بنها (القليوبية)</option>
+                    <option value="31.0379,30.4726">دمنهور (البحيرة)</option>
+                    <option value="31.1107,30.9388">كفر الشيخ</option>
+                    <option value="31.4175,31.8144">دمياط</option>
+                    <option value="31.2653,32.3019">بورسعيد</option>
+                    <option value="30.5965,32.2715">الإسماعيلية</option>
+                    <option value="29.9668,32.5498">السويس</option>
+                    <option value="29.3084,30.8428">الفيوم</option>
+                    <option value="29.0661,31.0994">بني سويف</option>
+                    <option value="28.1099,30.7503">المنيا</option>
+                    <option value="27.1809,31.1837">أسيوط</option>
+                    <option value="26.5591,31.6957">سوهاج</option>
+                    <option value="26.1551,32.7160">قنا</option>
+                    <option value="25.6872,32.6396">الأقصر</option>
+                    <option value="24.0889,32.8998">أسوان</option>
+                    <option value="27.2579,33.8116">الغردقة (البحر الأحمر)</option>
+                    <option value="31.3543,27.2373">مرسى مطروح</option>
+                    <option value="31.1321,33.8033">العريش (شمال سيناء)</option>
+                    <option value="27.9158,34.3300">شرم الشيخ (جنوب سيناء)</option>
+                    <option value="25.4390,30.5586">الخارجة (الوادي الجديد)</option>
+                </select>
+
+                <button class="btn gps-btn" onclick="detectLocationAuto(true)">📍 تحديد موقعي</button>
+                <button class="btn adhan-btn" id="adhan-toggle" onclick="toggleAdhan()">🔕 تفعيل صوت الأذان</button>
+            </div>
+            <div class="location-status" id="location-status">جاري محاولة تحديد موقعك تلقائياً...</div>
+        </header>
+
+        <div class="next-prayer-box">
+            <h2 id="next-prayer-name">جاري حساب الصلاة القادمة...</h2>
+            <div class="countdown" id="countdown">00:00:00</div>
+        </div>
+
+        <div class="loader" id="loader">جاري جلب المواقيت المعتمدة...</div>
+
+        <div class="prayers-grid" id="prayers-grid"></div>
+    </div>
+
+    <footer>
+        <strong>الحساب الفلكي معتمد وفقاً لمعيار الهيئة المصرية العامة للمساحة (Method 5)</strong><br>
+        التوقيت المحلي لجمهورية مصر العربية (Africa/Cairo)
+    </footer>
+
+    <script>
+        let countdownInterval;
+        let isAdhanEnabled = false;
+        let isAdhanPlaying = false;
+        let lastPlayedPrayer = "";
+        let audioCtx = null;
+
+        const adhanBtn = document.getElementById('adhan-toggle');
+
+        const prayerNamesArabic = {
+            Fajr: "الفجر",
+            Sunrise: "الشروق",
+            Dhuhr: "الظهر",
+            Asr: "العصر",
+            Maghrib: "المغرب",
+            Isha: "العشاء"
+        };
+
+        // توليد تنبيه صوتي مدمج باستخدام Web Audio API بدون الحاجة لملف خارجي
+        function playBuiltInAdhanTone() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const notes = [329.63, 392.00, 440.00, 392.00, 493.88, 440.00, 392.00, 329.63];
+                const duration = 0.6;
+                let now = audioCtx.currentTime;
+
+                notes.forEach((freq, index) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + index * duration);
+
+                    gain.gain.setValueAtTime(0.001, now + index * duration);
+                    gain.gain.exponentialRampToValueAtTime(0.3, now + index * duration + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + (index + 1) * duration);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(now + index * duration);
+                    osc.stop(now + (index + 1) * duration);
+                });
+
+                isAdhanPlaying = true;
+                updateAdhanButtonUI();
+
+                setTimeout(() => {
+                    isAdhanPlaying = false;
+                    updateAdhanButtonUI();
+                }, notes.length * duration * 1000);
+            } catch (e) {
+                isAdhanPlaying = false;
+                updateAdhanButtonUI();
+            }
+        }
+
+        function toggleAdhan() {
+            if (isAdhanPlaying) {
+                if (audioCtx) {
+                    audioCtx.close();
+                    audioCtx = null;
+                }
+                isAdhanPlaying = false;
+                updateAdhanButtonUI();
+                return;
+            }
+
+            isAdhanEnabled = !isAdhanEnabled;
+
+            if (isAdhanEnabled) {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+            updateAdhanButtonUI();
+        }
+
+        function updateAdhanButtonUI() {
+            if (isAdhanPlaying) {
+                adhanBtn.innerText = "⏹️ إيقاف التنبيه الآن";
+                adhanBtn.className = "btn adhan-btn playing";
+            } else if (isAdhanEnabled) {
+                adhanBtn.innerText = "🔔 تنبيه الأذان مُفعّل تلقائياً";
+                adhanBtn.className = "btn adhan-btn active";
+            } else {
+                adhanBtn.innerText = "🔕 تفعيل تنبيه الأذان";
+                adhanBtn.className = "btn adhan-btn";
+            }
+        }
+
+        function formatTime12Hour(time24) {
+            const cleanTime = time24.split(' ')[0];
+            let [hours, minutes] = cleanTime.split(':');
+            hours = parseInt(hours, 10);
+            const suffix = hours >= 12 ? 'م' : 'ص';
+            hours = hours % 12 || 12;
+            return `${hours}:${minutes} ${suffix}`;
+        }
+
+        function handleCityChange() {
+            const citySelect = document.getElementById('city');
+            const selectedText = citySelect.options[citySelect.selectedIndex].text;
+            document.getElementById('location-status').innerText = `الموقع المختار: ${selectedText}`;
+            const coords = citySelect.value.split(',');
+            fetchPrayerTimes(coords[0], coords[1]);
+        }
+
+        function detectLocationAuto(isManualClick = false) {
+            const statusEl = document.getElementById('location-status');
+            
+            if (!navigator.geolocation) {
+                statusEl.innerText = "المتصفح لا يدعم GPS، تم عرض توقيت القاهرة.";
+                handleCityChange();
+                return;
+            }
+
+            if (isManualClick) {
+                statusEl.innerText = "جاري تحديد موقعك الجغرافي بدقة...";
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude.toFixed(4);
+                    const lng = position.coords.longitude.toFixed(4);
+                    statusEl.innerText = `📍 تم تحديد موقعك تلقائياً بدقة (${lat} , ${lng})`;
+                    fetchPrayerTimes(lat, lng);
+                },
+                (error) => {
+                    statusEl.innerText = "لم يتم السماح بالوصول للموقع، تم الضبط على القاهرة (يمكنك الاختيار من القائمة).";
+                    handleCityChange();
+                },
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        }
+
+        async function fetchPrayerTimes(lat, lng) {
+            const loader = document.getElementById('loader');
+            const grid = document.getElementById('prayers-grid');
+            
+            loader.style.display = 'block';
+            grid.innerHTML = '';
+
+            const today = new Date();
+            const dd = String(today.getDate()).padStart(2, '0');
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const yyyy = today.getFullYear();
+            const dateString = `${dd}-${mm}-${yyyy}`;
+
+            try {
+                const url = `https://api.aladhan.com/v1/timings/${dateString}?latitude=${lat}&longitude=${lng}&method=5&timezonestring=Africa/Cairo`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.code === 200) {
+                    const timings = data.data.timings;
+                    const date = data.data.date;
+
+                    const hijri = `${date.hijri.day} ${date.hijri.month.ar} ${date.hijri.year} هـ`;
+                    const gregorian = `${date.gregorian.day} - ${date.gregorian.month.number} - ${date.gregorian.year} م`;
+                    document.getElementById('date-display').innerText = `${hijri}  |  ${gregorian}`;
+
+                    const prayersToShow = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+                    
+                    prayersToShow.forEach(prayer => {
+                        const card = document.createElement('div');
+                        card.className = 'prayer-card';
+                        card.id = `card-${prayer}`;
+                        card.innerHTML = `
+                            <div class="prayer-name">${prayerNamesArabic[prayer]}</div>
+                            <div class="prayer-time">${formatTime12Hour(timings[prayer])}</div>
+                        `;
+                        grid.appendChild(card);
+                    });
+
+                    startCountdown(timings);
+                }
+            } catch (error) {
+                grid.innerHTML = '<p style="text-align:center; color:#d90429; grid-column: 1/-1; font-weight:bold;">حدث خطأ أثناء الاتصال بالخادم. يرجى التأكد من اتصال الإنترنت.</p>';
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        function startCountdown(timings) {
+            clearInterval(countdownInterval);
+            const prayersOrder = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+            const adhanPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+            function updateTimer() {
+                const now = new Date();
+                const currentHours = now.getHours();
+                const currentMinutes = now.getMinutes();
+                const currentSeconds = now.getSeconds();
+                const todayKey = now.toDateString();
+
+                for (let prayer of adhanPrayers) {
+                    const cleanTime = timings[prayer].split(' ')[0];
+                    const [pHours, pMinutes] = cleanTime.split(':').map(Number);
+
+                    if (currentHours === pHours && currentMinutes === pMinutes && currentSeconds === 0) {
+                        const uniqueKey = `${todayKey}-${prayer}`;
+                        if (isAdhanEnabled && lastPlayedPrayer !== uniqueKey) {
+                            lastPlayedPrayer = uniqueKey;
+                            playBuiltInAdhanTone();
+                        }
+                    }
+                }
+
+                let nextPrayer = null;
+                let nextPrayerTime = null;
+
+                for (let prayer of prayersOrder) {
+                    const cleanTime = timings[prayer].split(' ')[0];
+                    const [hours, minutes] = cleanTime.split(':');
+                    const prayerDate = new Date();
+                    prayerDate.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0);
+
+                    if (prayerDate > now) {
+                        nextPrayer = prayer;
+                        nextPrayerTime = prayerDate;
+                        break;
+                    }
+                }
+
+                if (!nextPrayer) {
+                    nextPrayer = 'Fajr';
+                    const cleanTime = timings['Fajr'].split(' ')[0];
+                    const [hours, minutes] = cleanTime.split(':');
+                    nextPrayerTime = new Date();
+                    nextPrayerTime.setDate(nextPrayerTime.getDate() + 1);
+                    nextPrayerTime.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0);
+                }
+
+                document.querySelectorAll('.prayer-card').forEach(c => c.classList.remove('active'));
+                const activeCard = document.getElementById(`card-${nextPrayer}`);
+                if (activeCard) activeCard.classList.add('active');
+
+                const labelText = nextPrayer === 'Sunrise' ? 'المتبقي على وقت الشروق' : `المتبقي على أذان ${prayerNamesArabic[nextPrayer]}`;
+                document.getElementById('next-prayer-name').innerText = labelText;
+
+                const diff = nextPrayerTime - now;
+                const hoursLeft = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const minutesLeft = Math.floor((diff / 1000 / 60) % 60);
+                const secondsLeft = Math.floor((diff / 1000) % 60);
+
+                const formatNum = (num) => num.toString().padStart(2, '0');
+                document.getElementById('countdown').innerText = `${formatNum(hoursLeft)}:${formatNum(minutesLeft)}:${formatNum(secondsLeft)}`;
+            }
+
+            updateTimer();
+            countdownInterval = setInterval(updateTimer, 1000);
+        }
+
+        window.onload = () => detectLocationAuto(false);
+    </script>
+</body>
+</html>
